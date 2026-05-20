@@ -1,0 +1,16 @@
+# 开发环境配置
+ruoyi:
+  profile: D:/neighborhood/.runtime/ruoyi/uploadPath
+
+spring:
+  redis:
+    host: redis
+    port: 6379
+    database: 0
+    password:
+
+server:
+  port: 8080
+
+swagger:
+  enabled: true
