@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.bookshare.mapper.CommunityResidentMapper">
+
+    <resultMap id="CommunityResidentResult" type="com.ruoyi.project.bookshare.domain.CommunityResident">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="communityId" column="community_id"/>
+        <result property="realName" column="real_name"/>
+        <result property="phone" column="phone"/>
+        <result property="buildingNo" column="building_no"/>
+        <result property="unitNo" column="unit_no"/>
+        <result property="roomNo" column="room_no"/>
+        <result property="residentStatus" column="resident_status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectResidentByUserId" parameterType="Long" resultMap="CommunityResidentResult">
+        select id, user_id, community_id, real_name, phone, building_no, unit_no, room_no,
+               resident_status, remark, create_by, create_time, update_by, update_time
+        from community_resident
+        where user_id = #{userId}
+        limit 1
+    </select>
+
+    <insert id="insertResident" parameterType="com.ruoyi.project.bookshare.domain.CommunityResident" useGeneratedKeys="true" keyProperty="id">
+        insert into community_resident (
+            user_id, community_id, real_name, phone, building_no, unit_no, room_no,
+            resident_status, remark, create_by, create_time
+        ) values (
+            #{userId}, #{communityId}, #{realName}, #{phone}, #{buildingNo}, #{unitNo}, #{roomNo},
+            #{residentStatus}, #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+</mapper>

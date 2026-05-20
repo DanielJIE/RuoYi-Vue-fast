@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.bookshare.mapper.BookShareBookMapper">
+
+    <resultMap id="BookShareBookResult" type="com.ruoyi.project.bookshare.domain.BookShareBook">
+        <id property="id" column="id"/>
+        <result property="communityId" column="community_id"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="ownerResidentId" column="owner_resident_id"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="ownerPhone" column="owner_phone"/>
+        <result property="ownerBuilding" column="owner_building"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="bookName" column="book_name"/>
+        <result property="author" column="author"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="bookDesc" column="book_desc"/>
+        <result property="shareNote" column="share_note"/>
+        <result property="bookStatus" column="book_status"/>
+        <result property="borrowCount" column="borrow_count"/>
+        <result property="isDeleted" column="is_deleted"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectBookColumns">
+        select b.id, b.community_id, b.owner_user_id, b.owner_resident_id, b.owner_name, b.owner_phone,
+               b.owner_building, b.category_id, c.category_name, b.book_name, b.author, b.cover_url,
+               b.book_desc, b.share_note, b.book_status, b.borrow_count, b.is_deleted, b.remark,
+               b.create_by, b.create_time, b.update_by, b.update_time
+        from book_share_book b
+        left join book_share_category c on b.category_id = c.id
+    </sql>
+
+    <select id="selectBookList" parameterType="com.ruoyi.project.bookshare.domain.BookShareBook" resultMap="BookShareBookResult">
+        <include refid="selectBookColumns"/>
+        where 1 = 1
+        <if test="communityId != null">
+            and b.community_id = #{communityId}
+        </if>
+        <if test="ownerUserId != null">
+            and b.owner_user_id = #{ownerUserId}
+        </if>
+        <if test="categoryId != null">
+            and b.category_id = #{categoryId}
+        </if>
+        <if test="bookName != null and bookName != ''">
+            and b.book_name like concat('%', #{bookName}, '%')
+        </if>
+        <if test="author != null and author != ''">
+            and b.author like concat('%', #{author}, '%')
+        </if>
+        <if test="bookStatus != null and bookStatus != ''">
+            and b.book_status = #{bookStatus}
+        </if>
+        <if test="isDeleted != null and isDeleted != ''">
+            and b.is_deleted = #{isDeleted}
+        </if>
+        order by
+        case when b.book_status = '1' then 0 else 1 end,
+        b.create_time desc
+    </select>
+
+    <select id="selectBookById" parameterType="Long" resultMap="BookShareBookResult">
+        <include refid="selectBookColumns"/>
+        where b.id = #{id}
+        limit 1
+    </select>
+
+    <insert id="insertBook" parameterType="com.ruoyi.project.bookshare.domain.BookShareBook" useGeneratedKeys="true" keyProperty="id">
+        insert into book_share_book (
+            community_id, owner_user_id, owner_resident_id, owner_name, owner_phone, owner_building,
+            category_id, book_name, author, cover_url, book_desc, share_note, book_status, borrow_count,
+            is_deleted, remark, create_by, create_time
+        ) values (
+            #{communityId}, #{ownerUserId}, #{ownerResidentId}, #{ownerName}, #{ownerPhone}, #{ownerBuilding},
+            #{categoryId}, #{bookName}, #{author}, #{coverUrl}, #{bookDesc}, #{shareNote}, #{bookStatus}, #{borrowCount},
+            #{isDeleted}, #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateBook" parameterType="com.ruoyi.project.bookshare.domain.BookShareBook">
+        update book_share_book
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="bookName != null and bookName != ''">book_name = #{bookName},</if>
+            author = #{author},
+            cover_url = #{coverUrl},
+            book_desc = #{bookDesc},
+            share_note = #{shareNote},
+            remark = #{remark},
+            owner_building = #{ownerBuilding},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateBookStatus">
+        update book_share_book
+        set book_status = #{bookStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="increaseBorrowCount">
+        update book_share_book
+        set borrow_count = borrow_count + 1,
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.bookshare.mapper.BookShareBorrowMapper">
+
+    <resultMap id="BookShareBorrowResult" type="com.ruoyi.project.bookshare.domain.BookShareBorrow">
+        <id property="id" column="id"/>
+        <result property="communityId" column="community_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="bookName" column="book_name"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="ownerPhone" column="owner_phone"/>
+        <result property="borrowUserId" column="borrow_user_id"/>
+        <result property="borrowResidentId" column="borrow_resident_id"/>
+        <result property="borrowName" column="borrow_name"/>
+        <result property="borrowPhone" column="borrow_phone"/>
+        <result property="borrowBuilding" column="borrow_building"/>
+        <result property="borrowRemark" column="borrow_remark"/>
+        <result property="borrowStatus" column="borrow_status"/>
+        <result property="applyTime" column="apply_time"/>
+        <result property="borrowTime" column="borrow_time"/>
+        <result property="returnTime" column="return_time"/>
+        <result property="cancelTime" column="cancel_time"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectBorrowList" parameterType="com.ruoyi.project.bookshare.domain.BookShareBorrow" resultMap="BookShareBorrowResult">
+        select id, community_id, book_id, book_name, owner_user_id, owner_name, owner_phone,
+               borrow_user_id, borrow_resident_id, borrow_name, borrow_phone, borrow_building,
+               borrow_remark, borrow_status, apply_time, borrow_time, return_time, cancel_time,
+               cancel_reason, remark, create_by, create_time, update_by, update_time
+        from book_share_borrow
+        where 1 = 1
+        <if test="communityId != null">
+            and community_id = #{communityId}
+        </if>
+        <if test="bookId != null">
+            and book_id = #{bookId}
+        </if>
+        <if test="ownerUserId != null">
+            and owner_user_id = #{ownerUserId}
+        </if>
+        <if test="borrowUserId != null">
+            and borrow_user_id = #{borrowUserId}
+        </if>
+        <if test="borrowStatus != null and borrowStatus != ''">
+            and borrow_status = #{borrowStatus}
+        </if>
+        <if test="bookName != null and bookName != ''">
+            and book_name like concat('%', #{bookName}, '%')
+        </if>
+        order by apply_time desc, id desc
+    </select>
+
+    <select id="selectBorrowById" parameterType="Long" resultMap="BookShareBorrowResult">
+        select id, community_id, book_id, book_name, owner_user_id, owner_name, owner_phone,
+               borrow_user_id, borrow_resident_id, borrow_name, borrow_phone, borrow_building,
+               borrow_remark, borrow_status, apply_time, borrow_time, return_time, cancel_time,
+               cancel_reason, remark, create_by, create_time, update_by, update_time
+        from book_share_borrow
+        where id = #{id}
+        limit 1
+    </select>
+
+    <select id="selectActiveBorrowByBookIdAndUserId" parameterType="com.ruoyi.project.bookshare.domain.BookShareBorrow" resultMap="BookShareBorrowResult">
+        select id, community_id, book_id, book_name, owner_user_id, owner_name, owner_phone,
+               borrow_user_id, borrow_resident_id, borrow_name, borrow_phone, borrow_building,
+               borrow_remark, borrow_status, apply_time, borrow_time, return_time, cancel_time,
+               cancel_reason, remark, create_by, create_time, update_by, update_time
+        from book_share_borrow
+        where book_id = #{bookId}
+          and borrow_user_id = #{borrowUserId}
+          and borrow_status in ('1', '2')
+        limit 1
+    </select>
+
+    <insert id="insertBorrow" parameterType="com.ruoyi.project.bookshare.domain.BookShareBorrow" useGeneratedKeys="true" keyProperty="id">
+        insert into book_share_borrow (
+            community_id, book_id, book_name, owner_user_id, owner_name, owner_phone,
+            borrow_user_id, borrow_resident_id, borrow_name, borrow_phone, borrow_building,
+            borrow_remark, borrow_status, apply_time, create_by, create_time
+        ) values (
+            #{communityId}, #{bookId}, #{bookName}, #{ownerUserId}, #{ownerName}, #{ownerPhone},
+            #{borrowUserId}, #{borrowResidentId}, #{borrowName}, #{borrowPhone}, #{borrowBuilding},
+            #{borrowRemark}, #{borrowStatus}, #{applyTime}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateBorrow" parameterType="com.ruoyi.project.bookshare.domain.BookShareBorrow">
+        update book_share_borrow
+        <set>
+            <if test="borrowRemark != null">borrow_remark = #{borrowRemark},</if>
+            <if test="borrowStatus != null and borrowStatus != ''">borrow_status = #{borrowStatus},</if>
+            <if test="borrowTime != null">borrow_time = #{borrowTime},</if>
+            <if test="returnTime != null">return_time = #{returnTime},</if>
+            <if test="cancelTime != null">cancel_time = #{cancelTime},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

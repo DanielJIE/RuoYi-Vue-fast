@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.market.mapper.MarketGoodsMapper">
+
+    <resultMap id="MarketGoodsResult" type="com.ruoyi.project.market.domain.MarketGoods">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="cover" column="cover"/>
+        <result property="images" column="images"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="price" column="price"/>
+        <result property="conditionLevel" column="condition_level"/>
+        <result property="description" column="description"/>
+        <result property="exchangeable" column="exchangeable"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="pickupType" column="pickup_type"/>
+        <result property="communityId" column="community_id"/>
+        <result property="buildingNo" column="building_no"/>
+        <result property="publisherId" column="publisher_id"/>
+        <result property="publisherName" column="publisher_name"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="status" column="status"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectGoodsColumns">
+        select g.id, g.title, g.cover, g.images, g.category_id, c.name as category_name, g.price,
+               g.condition_level, g.description, g.exchangeable, g.contact_phone, g.pickup_type,
+               g.community_id, g.building_no, g.publisher_id, g.publisher_name, g.publish_time,
+               g.status, g.view_count, g.del_flag, g.remark, g.create_by, g.create_time, g.update_by, g.update_time
+        from market_goods g
+        left join market_category c on g.category_id = c.id
+    </sql>
+
+    <select id="selectGoodsList" parameterType="com.ruoyi.project.market.domain.MarketGoods" resultMap="MarketGoodsResult">
+        <include refid="selectGoodsColumns"/>
+        where 1 = 1
+        <if test="id != null">
+            and g.id = #{id}
+        </if>
+        <if test="communityId != null">
+            and g.community_id = #{communityId}
+        </if>
+        <if test="publisherId != null">
+            and g.publisher_id = #{publisherId}
+        </if>
+        <if test="categoryId != null">
+            and g.category_id = #{categoryId}
+        </if>
+        <if test="title != null and title != ''">
+            and g.title like concat('%', #{title}, '%')
+        </if>
+        <if test="conditionLevel != null and conditionLevel != ''">
+            and g.condition_level = #{conditionLevel}
+        </if>
+        <if test="exchangeable != null">
+            and g.exchangeable = #{exchangeable}
+        </if>
+        <if test="status != null and status != ''">
+            and g.status = #{status}
+        </if>
+        <if test="delFlag != null and delFlag != ''">
+            and g.del_flag = #{delFlag}
+        </if>
+        order by g.publish_time desc, g.id desc
+    </select>
+
+    <select id="selectGoodsById" parameterType="Long" resultMap="MarketGoodsResult">
+        <include refid="selectGoodsColumns"/>
+        where g.id = #{id}
+        limit 1
+    </select>
+
+    <insert id="insertGoods" parameterType="com.ruoyi.project.market.domain.MarketGoods" useGeneratedKeys="true" keyProperty="id">
+        insert into market_goods (
+            title, cover, images, category_id, price, condition_level, description, exchangeable,
+            contact_phone, pickup_type, community_id, building_no, publisher_id, publisher_name,
+            publish_time, status, view_count, del_flag, remark, create_by, create_time
+        ) values (
+            #{title}, #{cover}, #{images}, #{categoryId}, #{price}, #{conditionLevel}, #{description}, #{exchangeable},
+            #{contactPhone}, #{pickupType}, #{communityId}, #{buildingNo}, #{publisherId}, #{publisherName},
+            sysdate(), #{status}, #{viewCount}, #{delFlag}, #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateGoods" parameterType="com.ruoyi.project.market.domain.MarketGoods">
+        update market_goods
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            cover = #{cover},
+            images = #{images},
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="conditionLevel != null and conditionLevel != ''">condition_level = #{conditionLevel},</if>
+            description = #{description},
+            <if test="exchangeable != null">exchangeable = #{exchangeable},</if>
+            contact_phone = #{contactPhone},
+            pickup_type = #{pickupType},
+            building_no = #{buildingNo},
+            remark = #{remark},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateGoodsStatus">
+        update market_goods
+        set status = #{status},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="deleteGoodsById">
+        update market_goods
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="increaseViewCount">
+        update market_goods
+        set view_count = view_count + 1,
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+</mapper>
